@@ -1,6 +1,7 @@
+import { Link } from "react-router-dom";
 import ProductRating from "./ProductRating.jsx";
 
-function ProductCard({ product, onSelect }) {
+function ProductCard({ product }) {
   const priceText = `$${product.price.toFixed(2)}`;
 
   return (
@@ -21,15 +22,13 @@ function ProductCard({ product, onSelect }) {
           {product.category}
         </p>
         <h3 className="my-1.25 mb-3 text-base leading-[1.35] font-semibold tracking-[-0.012em] wrap-break-word max-[680px]:text-sm">
-          <button
-            type="button"
-            className="product-trigger cursor-pointer text-left"
-            onClick={() => onSelect(product)}
+          <Link
+            to={`/products/${product.id}`}
+            className="product-trigger cursor-pointer text-left hover:text-brand"
             aria-label={`View details: ${product.name}`}
-            aria-haspopup="dialog"
           >
             {product.name}
-          </button>
+          </Link>
         </h3>
         <div className="mt-auto flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-[15px] font-semibold text-ink max-[680px]:text-sm">
