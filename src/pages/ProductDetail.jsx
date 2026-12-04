@@ -1,52 +1,27 @@
-import { useState, useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import ProductRating from "../components/ProductRating.jsx";
 import { getProductById } from "../services/api.js";
+import { useRequest } from "../hooks/useRequest.js";
 
 function ProductDetail() {
   const { id } = useParams();
 
-  const [product, setProduct] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  // Fetch product details
-  useEffect(() => {
-    let active = true;
-
-    window.scrollTo(0, 0);
-
-    async function loadProduct() {
-      setLoading(true);
-      setError("");
-      setProduct(null);
-
-      try {
-        if (!/^[1-9]\d*$/.test(id)) {
-          return;
-        }
-
-        const data = await getProductById(id);
-
-        if (active) {
-          setProduct(data);
-        }
-      } catch (err) {
-        if (active) {
-          setError(err.message);
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
+  const loadProduct = useCallback(
+    async (signal) => {
+      if (!/^[1-9]\d*$/.test(id)) {
+        return null;
       }
-    }
 
-    loadProduct();
+      return getProductById(id, signal);
+    },
+    [id],
+  );
 
-    return () => {
-      active = false;
-    };
+  const { data: product, loading, error, retry } = useRequest(loadProduct);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
   }, [id]);
 
   return (
@@ -63,9 +38,19 @@ function ProductDetail() {
           Loading product...
         </p>
       ) : error ? (
-        <p role="alert" className="py-16 text-center text-red-700">
-          {error}
-        </p>
+        <div className="flex flex-col items-center gap-4 py-16 text-center">
+          <p role="alert" className="text-red-700">
+            {error}
+          </p>
+
+          <button
+            type="button"
+            onClick={retry}
+            className="min-h-11 cursor-pointer rounded bg-accent px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-accent-hover"
+          >
+            Try again
+          </button>
+        </div>
       ) : !product ? (
         <p className="py-16 text-center font-semibold">Product not found.</p>
       ) : (

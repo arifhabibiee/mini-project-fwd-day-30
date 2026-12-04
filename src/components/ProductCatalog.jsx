@@ -8,11 +8,18 @@ function ProductCatalog({
   currentPage,
   onPageChange,
   selectedCategory,
+  loading,
+  error,
+  onRetry,
 }) {
   const productsPerPage = 6;
   const totalPages = Math.ceil(products.length / productsPerPage);
-  const startIndex = (currentPage - 1) * productsPerPage;
+
+  const page = Math.max(1, Math.min(currentPage, totalPages || 1));
+
+  const startIndex = (page - 1) * productsPerPage;
   const endIndex = Math.min(startIndex + productsPerPage, products.length);
+
   const visibleProducts = products.slice(startIndex, endIndex);
 
   const heading =
@@ -38,7 +45,13 @@ function ProductCatalog({
           </h2>
 
           <p role="status" className="mt-1.5 text-[13px] text-muted">
-            {products.length} {products.length === 1 ? "product" : "products"}
+            {loading
+              ? "Loading products..."
+              : error
+                ? "Products unavailable"
+                : `${products.length} ${
+                    products.length === 1 ? "product" : "products"
+                  }`}
           </p>
         </div>
 
@@ -77,7 +90,25 @@ function ProductCatalog({
         </div>
       </div>
 
-      {products.length === 0 ? (
+      {loading ? (
+        <div className="flex min-h-45 items-center justify-center rounded-sm border border-line bg-white p-5">
+          <p className="text-sm text-muted">Loading products...</p>
+        </div>
+      ) : error ? (
+        <div className="flex min-h-45 flex-col items-center justify-center gap-4 rounded-sm border border-line bg-white p-5 text-center">
+          <p role="alert" className="text-sm text-red-700">
+            {error}
+          </p>
+
+          <button
+            type="button"
+            onClick={onRetry}
+            className="min-h-11 cursor-pointer rounded bg-accent px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-accent-hover"
+          >
+            Try again
+          </button>
+        </div>
+      ) : products.length === 0 ? (
         <div className="flex min-h-45 flex-col items-center justify-center gap-3 rounded-sm border border-line bg-white p-5 text-center">
           <p className="font-semibold">No products found.</p>
           <p className="text-sm text-muted">Try another search or category.</p>
@@ -96,7 +127,7 @@ function ProductCatalog({
             </p>
 
             <Pagination
-              currentPage={currentPage}
+              currentPage={page}
               totalPages={totalPages}
               onPageChange={onPageChange}
             />

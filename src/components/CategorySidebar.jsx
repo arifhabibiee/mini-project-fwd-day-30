@@ -1,8 +1,13 @@
-function CategorySidebar({ products, selectedCategory, onSelectCategory }) {
-  const categories = [
-    "All Products",
-    ...new Set(products.map((product) => product.category)),
-  ];
+function CategorySidebar({
+  products,
+  categories,
+  selectedCategory,
+  onSelectCategory,
+  loading,
+  error,
+  onRetry,
+}) {
+  const options = ["All Products", ...new Set(categories)];
 
   return (
     <aside
@@ -15,12 +20,14 @@ function CategorySidebar({ products, selectedCategory, onSelectCategory }) {
       </h2>
 
       <ul className="grid gap-1 max-[680px]:flex max-[680px]:flex-wrap max-[680px]:gap-1.5">
-        {categories.map((category) => {
+        {options.map((category) => {
           const count =
-            category === "All Products"
-              ? products.length
-              : products.filter((product) => product.category === category)
-                  .length;
+            products === null
+              ? null
+              : category === "All Products"
+                ? products.length
+                : products.filter((product) => product.category === category)
+                    .length;
 
           const isActive = selectedCategory === category;
           const label = category === "jewelery" ? "Jewelry" : category;
@@ -38,12 +45,34 @@ function CategorySidebar({ products, selectedCategory, onSelectCategory }) {
                 }`}
               >
                 <span>{label}</span>
-                <span className="tabular-nums">{count}</span>
+                <span className="tabular-nums">{count ?? "—"}</span>
               </button>
             </li>
           );
         })}
       </ul>
+
+      {loading && (
+        <p role="status" className="mt-3 text-xs text-muted">
+          Loading categories...
+        </p>
+      )}
+
+      {error && (
+        <div className="mt-3">
+          <p role="alert" className="text-xs text-red-700">
+            Could not load categories.
+          </p>
+
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-2 cursor-pointer text-sm font-semibold text-brand hover:underline"
+          >
+            Try again
+          </button>
+        </div>
+      )}
     </aside>
   );
 }
