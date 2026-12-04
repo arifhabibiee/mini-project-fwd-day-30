@@ -1,4 +1,5 @@
 import ProductCard from "./ProductCard.jsx";
+import Pagination from "./Pagination.jsx";
 
 function ProductCatalog({
   products,
@@ -6,14 +7,20 @@ function ProductCatalog({
   onSearchChange,
   currentPage,
   onPageChange,
+  selectedCategory,
 }) {
   const productsPerPage = 6;
-
-  // Pagination
   const totalPages = Math.ceil(products.length / productsPerPage);
   const startIndex = (currentPage - 1) * productsPerPage;
-  const endIndex = startIndex + productsPerPage;
+  const endIndex = Math.min(startIndex + productsPerPage, products.length);
   const visibleProducts = products.slice(startIndex, endIndex);
+
+  const heading =
+    selectedCategory === "All Products"
+      ? "Products"
+      : selectedCategory === "jewelery"
+        ? "Jewelry"
+        : selectedCategory;
 
   return (
     <section
@@ -21,21 +28,21 @@ function ProductCatalog({
       aria-labelledby="products-heading"
       className="min-w-0"
     >
-      <div className="mb-5 flex items-end justify-between gap-3 max-[680px]:flex-col max-[680px]:items-start">
+      <div className="mb-4.5 flex items-end justify-between gap-4.5 max-[680px]:flex-col max-[680px]:items-stretch max-[680px]:gap-3">
         <div className="min-w-0">
           <h2
             id="products-heading"
-            className="text-[28px] font-bold tracking-[-0.035em] max-[680px]:text-[23px]"
+            className="text-2xl leading-tight font-bold capitalize max-[680px]:text-xl"
           >
-            Products
+            {heading}
           </h2>
 
-          <p className="mt-1.5 text-sm text-muted">
-            {products.length} products
+          <p role="status" className="mt-1.5 text-[13px] text-muted">
+            {products.length} {products.length === 1 ? "product" : "products"}
           </p>
         </div>
 
-        <div className="w-full min-w-0 max-w-xs max-[680px]:max-w-none">
+        <div className="w-[44%] min-w-0 max-w-85 max-[680px]:w-full max-[680px]:max-w-none">
           <label
             htmlFor="product-search"
             className="mb-2 block text-sm font-bold"
@@ -43,7 +50,7 @@ function ProductCatalog({
             Search catalog
           </label>
 
-          <div className="flex min-h-11.5 items-center gap-2 rounded-[5px] border border-[#B7BDC6] bg-white px-3 py-2.5 text-muted focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand">
+          <div className="flex min-h-11 items-center gap-2.25 rounded-[5px] border border-line bg-white px-3.25 text-muted focus-within:outline-2 focus-within:outline-brand">
             <svg
               width="18"
               height="18"
@@ -64,84 +71,38 @@ function ProductCatalog({
               value={search}
               onChange={(event) => onSearchChange(event.target.value)}
               placeholder="Search products"
-              className="w-full min-w-0 border-0 bg-transparent text-base text-ink outline-none placeholder:text-muted"
+              className="h-10.5 w-full min-w-0 border-0 bg-transparent text-base text-ink outline-none placeholder:text-muted"
             />
           </div>
         </div>
       </div>
 
       {products.length === 0 ? (
-        <div className="rounded-xl border border-line py-16 text-center">
+        <div className="flex min-h-45 flex-col items-center justify-center gap-3 rounded-sm border border-line bg-white p-5 text-center">
           <p className="font-semibold">No products found.</p>
-          <p className="mt-2 text-sm text-muted">
-            Try another search or category.
-          </p>
+          <p className="text-sm text-muted">Try another search or category.</p>
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-6 min-[351px]:grid-cols-2 min-[1021px]:grid-cols-3 max-[680px]:gap-x-3 max-[680px]:gap-y-4.5">
+          <div className="grid grid-cols-3 gap-x-4 gap-y-5 max-[960px]:grid-cols-2 max-[960px]:gap-3.5 max-[680px]:gap-x-2.5 max-[680px]:gap-y-3 max-[350px]:grid-cols-1">
             {visibleProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-            <p className="text-sm text-muted">
-              Showing {startIndex + 1}–{Math.min(endIndex, products.length)} of{" "}
-              {products.length} products
+          <div className="mt-6.5 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[13px] text-muted">
+              Showing {startIndex + 1}–{endIndex} of {products.length} products
             </p>
 
-            {totalPages > 1 && (
-              <nav
-                aria-label="Product pagination"
-                className="flex flex-wrap items-center gap-2"
-              >
-                <button
-                  type="button"
-                  disabled={currentPage === 1}
-                  onClick={() => onPageChange(currentPage - 1)}
-                  className="cursor-pointer rounded-md border border-line px-3 py-2 text-sm hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Previous
-                </button>
-
-                {Array.from({ length: totalPages }, (_, index) => {
-                  const page = index + 1;
-
-                  return (
-                    <button
-                      key={page}
-                      type="button"
-                      onClick={() => onPageChange(page)}
-                      aria-current={currentPage === page ? "page" : undefined}
-                      className={`min-w-9 cursor-pointer rounded-md border border-line px-3 py-2 text-sm ${
-                        currentPage === page
-                          ? "bg-brand font-semibold text-white"
-                          : "hover:bg-white"
-                      }`}
-                    >
-                      {page}
-                    </button>
-                  );
-                })}
-
-                <button
-                  type="button"
-                  disabled={currentPage === totalPages}
-                  onClick={() => onPageChange(currentPage + 1)}
-                  className="cursor-pointer rounded-md border border-line px-3 py-2 text-sm hover:bg-white disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  Next
-                </button>
-              </nav>
-            )}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={onPageChange}
+            />
           </div>
         </>
       )}
-
-      <p className="mt-5 text-xs leading-normal text-muted">
-        Product data provided by Fake Store API.
-      </p>
     </section>
   );
 }

@@ -1,15 +1,17 @@
 function ProductRating({ rating, reviews }) {
-  const ratingPercentage = (rating / 5) * 100;
+  if (rating == null) {
+    return <p className="text-xs text-muted">No rating available</p>;
+  }
 
   return (
-    <p className="flex flex-wrap items-center gap-x-1.25 gap-y-0.5 text-xs leading-[1.35] tabular-nums text-muted max-[680px]:text-[11px]" aria-label={`${rating.toFixed(1)} dari 5 bintang, ${reviews} ulasan`}>
-      <span aria-hidden="true" className="rating-stars">
-        <span>★★★★★</span>
-        <span className="rating-stars-filled" style={{ width: `${ratingPercentage}%` }}>
-          ★★★★★
-        </span>
+    <p className="flex flex-wrap items-center gap-1.25 text-xs leading-snug text-muted max-[680px]:text-[11px]">
+      <span aria-hidden="true" className="text-[13px] text-[#9B6200]">
+        ★
       </span>
-      <span className="whitespace-nowrap">{rating.toFixed(1)} ({reviews} reviews)</span>
+
+      <span>
+        {rating.toFixed(1)}/5 ({reviews} reviews)
+      </span>
     </p>
   );
 }

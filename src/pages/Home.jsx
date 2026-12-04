@@ -1,10 +1,12 @@
 import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import CatalogHero from "../components/CatalogHero.jsx";
 import CategorySidebar from "../components/CategorySidebar.jsx";
 import ProductCatalog from "../components/ProductCatalog.jsx";
 import { getProducts } from "../services/api.js";
 
 function Home() {
+  const { hash, key } = useLocation();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -53,6 +55,18 @@ function Home() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo(0, 0);
+    }
+  }, [hash, key]);
+
+  useEffect(() => {
+    if (hash && !loading) {
+      document.getElementById(hash.slice(1))?.scrollIntoView();
+    }
+  }, [hash, key, loading]);
+
   // Handle search and category changes
   function handleSearch(value) {
     setSearch(value);
@@ -79,8 +93,8 @@ function Home() {
 
   return (
     <>
-      <main className="mx-auto max-w-330 px-10 max-[1020px]:px-6 max-[680px]:px-4.5">
-        <CatalogHero />
+      <main className="mx-auto w-full max-w-330 px-10 max-[960px]:px-6 max-[680px]:px-4">
+        <CatalogHero products={products} />
 
         {loading ? (
           <p role="status" className="py-16 text-center text-muted">
@@ -93,7 +107,7 @@ function Home() {
         ) : products.length === 0 ? (
           <p className="py-16 text-center text-muted">No products found.</p>
         ) : (
-          <div className="grid grid-cols-[218px_minmax(0,1fr)] gap-9 pt-10 max-[1020px]:grid-cols-[180px_minmax(0,1fr)] max-[1020px]:gap-6 max-[680px]:grid-cols-1 max-[680px]:gap-6 max-[680px]:pt-6">
+          <div className="grid grid-cols-[212px_minmax(0,1fr)] gap-8.5 pt-7.5 pb-12 max-[960px]:grid-cols-[165px_minmax(0,1fr)] max-[960px]:gap-5.5 max-[680px]:grid-cols-1 max-[680px]:gap-4.5 max-[680px]:pt-5.5 max-[680px]:pb-9">
             <CategorySidebar
               products={products}
               selectedCategory={selectedCategory}
@@ -106,6 +120,7 @@ function Home() {
               onSearchChange={handleSearch}
               currentPage={currentPage}
               onPageChange={setCurrentPage}
+              selectedCategory={selectedCategory}
             />
           </div>
         )}

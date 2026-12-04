@@ -1,34 +1,53 @@
-const footerLinks = ['About Us', 'Contact', 'Terms of Service', 'Privacy Policy'];
-
-const socialLinks = [
-  { name: 'X (Twitter)', url: 'https://x.com', image: 'twitter.svg' },
-  { name: 'Instagram', url: 'https://www.instagram.com', image: 'instagram.svg' },
-  { name: 'Facebook', url: 'https://www.facebook.com', image: 'facebook.svg' },
-  { name: 'TikTok', url: 'https://www.tiktok.com', image: 'tiktok.svg' },
-];
+import { Link } from "react-router-dom";
 
 function Footer() {
   return (
-    <footer className="mt-30 bg-paper max-[600px]:mt-25">
-      <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 px-6 pb-11 max-[600px]:px-4 max-[600px]:pb-12">
-        <div className="grid w-full grid-cols-4 max-[600px]:grid-cols-2 max-[600px]:gap-y-6">
-          {footerLinks.map((item) => (
-            <span key={item} className="text-center text-base leading-6 text-muted" title="Informasi belum tersedia dalam demo ini">{item}</span>
-          ))}
+    <footer className="bg-ink text-white">
+      <div className="mx-auto max-w-330 px-10 pt-7 pb-5 max-[960px]:px-6 max-[680px]:px-4">
+        <div className="grid grid-cols-[1.6fr_1fr] gap-6 max-[680px]:grid-cols-2 max-[350px]:grid-cols-1">
+          <div>
+            <Link to="/" className="inline-block focus-visible:outline-accent">
+              <img
+                src="/images/nexxa-logo-light.svg"
+                alt="Nexxa"
+                width="136"
+                height="35"
+                className="h-auto w-34"
+              />
+            </Link>
+
+            <p className="mt-2 text-[13px] leading-relaxed text-white/85">
+              A marketplace for everyday products.
+            </p>
+          </div>
+
+          <nav aria-label="Footer navigation">
+            <h2 className="mb-2 text-[13px] font-bold">Catalog</h2>
+
+            <ul className="grid gap-1.5 text-[13px]">
+              <li>
+                <Link
+                  to="/#products"
+                  className="hover:underline focus-visible:outline-accent"
+                >
+                  All products
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  to="/#categories"
+                  className="hover:underline focus-visible:outline-accent"
+                >
+                  Categories
+                </Link>
+              </li>
+            </ul>
+          </nav>
         </div>
-        <div className="flex items-center gap-4" aria-label="Media sosial">
-          {socialLinks.map(({ name, url, image }) => (
-            <a key={name} href={url} target="_blank" rel="noopener noreferrer" aria-label={`Kunjungi ${name}`} className="social-link flex items-center justify-center">
-              <img src={`/images/${image}`} alt="" width="24" height="24" className="h-6 w-6" />
-            </a>
-          ))}
-        </div>
-        <p className="flex flex-wrap items-center justify-center gap-1.5 text-center text-base leading-6 text-muted">
-          <img src="/images/logo-nexxatech.png" alt="" width="25" height="20" className="w-6.25" />
-          <span className="inline-flex flex-wrap items-center justify-center gap-1">© 2026
-            <img src="/images/wordmark-nexxatech.png" alt="NexxaTech" width="84" height="12" className="inline-block w-21" />.
-            All rights reserved.
-          </span>
+
+        <p className="mt-5 border-t border-white/30 pt-3.25 text-center text-[11px] text-white/85">
+          © 2026 Nexxa. All rights reserved.
         </p>
       </div>
     </footer>
