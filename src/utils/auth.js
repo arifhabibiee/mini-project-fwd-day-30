@@ -81,5 +81,9 @@ export function loginDestination(role, from) {
     return "/";
   }
 
-  return from === "/manage-products" ? from : "/manage-products";
+  const allowedRoute =
+    typeof from === "string" &&
+    /^\/(users(?:\/\d+)?|manage-products)$/.test(from);
+
+  return allowedRoute ? from : "/manage-products";
 }

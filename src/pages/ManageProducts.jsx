@@ -103,19 +103,20 @@ function ManageProducts() {
     setNotice("");
 
     const price = Number(form.price);
+    const priceInput = event.currentTarget.elements.namedItem("price");
     const categories = categoriesRequest.data ?? [];
 
     if (
       !form.title.trim() ||
       !form.price.trim() ||
       !Number.isFinite(price) ||
-      price <= 0 ||
+      !priceInput.validity.valid ||
       !categories.includes(form.category) ||
       !form.description.trim() ||
       !validImageUrl(form.image)
     ) {
       setError(
-        "Enter a title, positive price, valid category, description and HTTP(S) image URL.",
+        "Enter a title, a price of at least $0.01 with up to two decimal places, a valid category, description and HTTP(S) image URL.",
       );
 
       return;
@@ -449,7 +450,7 @@ function ManageProducts() {
                   </p>
                 </div>
 
-                <span className="text-xs text-muted">Added this session</span>
+                <span className="text-xs text-muted">Added on this page</span>
               </li>
             ))}
           </ul>

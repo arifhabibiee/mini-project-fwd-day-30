@@ -28,7 +28,7 @@ async function request(path, { method = "GET", body, token, signal } = {}) {
     if (
       response.status === 404 &&
       method === "GET" &&
-      /^\/products\/\d+$/.test(path)
+      /^\/(products|users)\/\d+$/.test(path)
     ) {
       return null;
     }
@@ -213,4 +213,62 @@ export async function registerUser(user) {
   }
 
   return data.id;
+}
+
+// Select user information for the directory
+function publicUser(user) {
+  if (!user || !Number.isInteger(user.id) || user.id <= 0) {
+    throw new Error("Invalid user data.");
+  }
+
+  const text = (value) => (typeof value === "string" ? value : "");
+
+  return {
+    id: user.id,
+    username: text(user.username),
+    email: text(user.email),
+    name: {
+      firstname: text(user.name?.firstname),
+      lastname: text(user.name?.lastname),
+    },
+    phone: text(user.phone),
+    address: {
+      street: text(user.address?.street),
+      number: user.address?.number ?? "",
+      city: text(user.address?.city),
+      zipcode: text(user.address?.zipcode),
+    },
+  };
+}
+
+// Fetch all users
+export async function getUsers(token, signal) {
+  requireToken(token);
+
+  const data = await request("/users", {
+    token,
+    signal,
+  });
+
+  if (!Array.isArray(data)) {
+    throw new Error("Invalid user list.");
+  }
+
+  return data.map(publicUser);
+}
+
+// Fetch a single user
+export async function getUserById(id, token, signal) {
+  requireToken(token);
+
+  const data = await request(`/users/${encodeURIComponent(id)}`, {
+    token,
+    signal,
+  });
+
+  if (data === null || data === "") {
+    return null;
+  }
+
+  return publicUser(data);
 }

@@ -7,6 +7,8 @@ import ProductDetail from "./pages/ProductDetail.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import ManageProducts from "./pages/ManageProducts.jsx";
+import Users from "./pages/Users.jsx";
+import UserDetail from "./pages/UserDetail.jsx";
 
 function App() {
   return (
@@ -24,6 +26,24 @@ function App() {
           element={
             <ProtectedRoute role="seller">
               <ManageProducts />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/users"
+          element={
+            <ProtectedRoute role="seller">
+              <Users />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/users/:id"
+          element={
+            <ProtectedRoute role="seller">
+              <UserDetail />
             </ProtectedRoute>
           }
         />

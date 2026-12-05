@@ -74,6 +74,23 @@ function Header() {
               </li>
             )}
 
+            {session?.role === "seller" && (
+              <li>
+                <NavLink
+                  to="/users"
+                  className={({ isActive }) =>
+                    `inline-flex min-h-11 items-center border-b-2 text-sm font-semibold transition-colors hover:text-accent focus-visible:outline-accent ${
+                      isActive
+                        ? "border-accent text-white"
+                        : "border-transparent text-white"
+                    }`
+                  }
+                >
+                  Users
+                </NavLink>
+              </li>
+            )}
+
             <li>
               {session ? (
                 <button
