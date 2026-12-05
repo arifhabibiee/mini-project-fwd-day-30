@@ -1,6 +1,15 @@
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext.jsx";
 
 function Header() {
+  const { session, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/", { replace: true });
+  }
+
   return (
     <header id="top" className="bg-ink text-white">
       <div className="mx-auto flex min-h-19 max-w-330 flex-wrap items-center justify-between gap-4 px-10 py-3 max-[1020px]:px-6 max-[680px]:px-4.5">
@@ -48,14 +57,40 @@ function Header() {
               </Link>
             </li>
 
+            {session?.role === "seller" && (
+              <li>
+                <NavLink
+                  to="/manage-products"
+                  className={({ isActive }) =>
+                    `inline-flex min-h-11 items-center border-b-2 text-sm font-semibold transition-colors hover:text-accent focus-visible:outline-accent ${
+                      isActive
+                        ? "border-accent text-white"
+                        : "border-transparent text-white"
+                    }`
+                  }
+                >
+                  Manage Products
+                </NavLink>
+              </li>
+            )}
+
             <li>
-              <button
-                type="button"
-                disabled
-                className="min-h-11 rounded bg-accent px-6 text-sm font-bold text-ink disabled:cursor-not-allowed max-[680px]:px-4"
-              >
-                Login
-              </button>
+              {session ? (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="min-h-11 cursor-pointer rounded bg-accent px-6 text-sm font-bold text-ink transition-colors hover:bg-accent-hover focus-visible:outline-accent max-[680px]:px-4"
+                >
+                  Logout
+                </button>
+              ) : (
+                <Link
+                  to="/login"
+                  className="inline-flex min-h-11 items-center justify-center rounded bg-accent px-6 text-sm font-bold text-ink transition-colors hover:bg-accent-hover focus-visible:outline-accent max-[680px]:px-4"
+                >
+                  Login
+                </Link>
+              )}
             </li>
           </ul>
         </nav>

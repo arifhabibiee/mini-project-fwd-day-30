@@ -34,6 +34,13 @@ async function request(path, { method = "GET", body, token, signal } = {}) {
     }
 
     if (!response.ok) {
+      if (
+        path === "/auth/login" &&
+        (response.status === 401 || response.status === 403)
+      ) {
+        throw new Error("Incorrect username or password.");
+      }
+
       throw new Error(`Request failed (${response.status}). Please try again.`);
     }
 
@@ -142,8 +149,16 @@ export async function getProductsByCategory(category, signal) {
   return validateProductList(data);
 }
 
+function requireToken(token) {
+  if (typeof token !== "string" || !token.trim()) {
+    throw new Error("Please log in first.");
+  }
+}
+
 // Create a product
 export async function createProduct(product, token) {
+  requireToken(token);
+
   return request("/products", {
     method: "POST",
     body: product,
@@ -153,6 +168,8 @@ export async function createProduct(product, token) {
 
 // Update a product
 export async function updateProduct(id, product, token) {
+  requireToken(token);
+
   return request(`/products/${encodeURIComponent(id)}`, {
     method: "PUT",
     body: product,
@@ -162,8 +179,38 @@ export async function updateProduct(id, product, token) {
 
 // Delete a product
 export async function deleteProduct(id, token) {
+  requireToken(token);
+
   return request(`/products/${encodeURIComponent(id)}`, {
     method: "DELETE",
     token,
   });
+}
+
+// Authenticate a user
+export async function loginUser(credentials) {
+  const data = await request("/auth/login", {
+    method: "POST",
+    body: credentials,
+  });
+
+  if (typeof data?.token !== "string" || !data.token.trim()) {
+    throw new Error("Login failed. No token was returned.");
+  }
+
+  return data.token;
+}
+
+// Register a new user
+export async function registerUser(user) {
+  const data = await request("/users", {
+    method: "POST",
+    body: user,
+  });
+
+  if (!Number.isInteger(data?.id) || data.id <= 0) {
+    throw new Error("Registration could not be confirmed.");
+  }
+
+  return data.id;
 }
