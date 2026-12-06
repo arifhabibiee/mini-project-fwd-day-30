@@ -77,24 +77,32 @@ async function request(path, { method = "GET", body, token, signal } = {}) {
 function validateProduct(product) {
   if (
     !product ||
-    !Number.isInteger(product.id) ||
+    !Number.isSafeInteger(product.id) ||
+    product.id <= 0 ||
     typeof product.title !== "string" ||
+    !product.title.trim() ||
     typeof product.category !== "string" ||
-    typeof product.image !== "string" ||
-    !Number.isFinite(product.price)
+    !product.category.trim() ||
+    !Number.isFinite(product.price) ||
+    product.price < 0
   ) {
     throw new Error("Invalid product data.");
   }
 
-  if (
-    product.rating != null &&
-    (!Number.isFinite(product.rating.rate) ||
-      !Number.isFinite(product.rating.count))
-  ) {
-    throw new Error("Invalid product rating.");
-  }
+  const rate = product.rating?.rate;
+  const count = product.rating?.count;
 
-  return product;
+  const validRate = Number.isFinite(rate) && rate >= 0 && rate <= 5;
+
+  const validCount = Number.isSafeInteger(count) && count >= 0;
+
+  return {
+    ...product,
+    image: typeof product.image === "string" ? product.image.trim() : "",
+    description:
+      typeof product.description === "string" ? product.description.trim() : "",
+    rating: validRate ? { rate, count: validCount ? count : null } : null,
+  };
 }
 
 function validateProductList(data) {

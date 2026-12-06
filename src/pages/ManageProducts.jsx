@@ -144,7 +144,7 @@ function ManageProducts() {
       if (editingId === null) {
         const response = await createProduct(product, session.token);
 
-        if (!Number.isInteger(response?.id)) {
+        if (!Number.isSafeInteger(response?.id) || response.id <= 0) {
           throw new Error("Product creation was not confirmed.");
         }
 
