@@ -3,6 +3,8 @@ import Pagination from "./Pagination.jsx";
 
 function ProductCatalog({
   products,
+  totalProducts,
+  productsPerPage,
   search,
   onSearchChange,
   currentPage,
@@ -12,8 +14,7 @@ function ProductCatalog({
   error,
   onRetry,
 }) {
-  const productsPerPage = 6;
-  const totalPages = Math.ceil(products.length / productsPerPage);
+  const totalPages = Math.ceil(totalProducts / productsPerPage);
 
   const page = Math.max(1, Math.min(currentPage, totalPages || 1));
 
@@ -49,8 +50,8 @@ function ProductCatalog({
               ? "Loading products..."
               : error
                 ? "Products unavailable"
-                : `${products.length} ${
-                    products.length === 1 ? "product" : "products"
+                : `${totalProducts} ${
+                    totalProducts === 1 ? "product" : "products"
                   }`}
           </p>
         </div>
@@ -108,7 +109,7 @@ function ProductCatalog({
             Try again
           </button>
         </div>
-      ) : products.length === 0 ? (
+      ) : visibleProducts.length === 0 ? (
         <div className="flex min-h-45 flex-col items-center justify-center gap-3 rounded-sm border border-line bg-white p-5 text-center">
           <p className="font-semibold">No products found.</p>
           <p className="text-sm text-muted">Try another search or category.</p>
@@ -123,7 +124,7 @@ function ProductCatalog({
 
           <div className="mt-6.5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-[13px] text-muted">
-              Showing {startIndex + 1}–{endIndex} of {products.length} products
+              Showing {startIndex + 1}–{endIndex} of {totalProducts} products
             </p>
 
             <Pagination

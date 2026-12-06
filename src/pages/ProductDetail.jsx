@@ -1,11 +1,16 @@
 import { useCallback, useEffect } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import ProductRating from "../components/ProductRating.jsx";
+import ProductImage from "../components/ProductImage.jsx";
 import { getProductById } from "../services/api.js";
 import { useRequest } from "../hooks/useRequest.js";
 
 function ProductDetail() {
   const { id } = useParams();
+  const { state } = useLocation();
+
+  const catalogSearch =
+    typeof state?.catalogSearch === "string" ? state.catalogSearch : "";
 
   const loadProduct = useCallback(
     async (signal) => {
@@ -25,9 +30,16 @@ function ProductDetail() {
   }, [id]);
 
   return (
-    <main className="mx-auto min-h-[65vh] w-full max-w-330 px-10 pt-7 pb-14 max-[960px]:px-6 max-[680px]:px-4">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto min-h-[65vh] w-full max-w-330 px-10 pt-7 pb-14 max-[960px]:px-6 max-[680px]:px-4"
+    >
       <Link
-        to="/"
+        to={{
+          pathname: "/",
+          search: catalogSearch,
+        }}
         className="mb-6 inline-flex min-h-8 items-center text-sm font-bold text-brand hover:underline"
       >
         &lsaquo; Back to catalog
@@ -56,9 +68,10 @@ function ProductDetail() {
       ) : (
         <section className="grid grid-cols-2 items-start gap-12 max-[960px]:gap-6 max-[680px]:grid-cols-1">
           <div className="flex aspect-[1.08] items-center justify-center overflow-hidden rounded-[5px] border border-line bg-white p-12 max-[960px]:p-6 max-[680px]:max-h-110">
-            <img
+            <ProductImage
               src={product.image}
               alt={product.title}
+              loading="eager"
               className="h-full w-full object-contain"
             />
           </div>

@@ -23,7 +23,11 @@ function Users() {
   }, []);
 
   return (
-    <main className="mx-auto w-full max-w-330 px-10 py-10 max-[960px]:px-6 max-[680px]:px-4">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto w-full max-w-330 px-10 py-10 max-[960px]:px-6 max-[680px]:px-4"
+    >
       <p className="mb-3 text-sm text-muted">Account / Users</p>
 
       <div className="flex flex-wrap items-center justify-between gap-4">

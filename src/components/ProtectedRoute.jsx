@@ -12,7 +12,11 @@ function ProtectedRoute({ children, role }) {
 
   if (!sessionAllowed(session, role)) {
     return (
-      <main className="mx-auto w-full max-w-330 px-10 py-20 text-center max-[680px]:px-4">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-330 px-10 py-20 text-center max-[680px]:px-4"
+      >
         <h1 className="text-3xl font-bold">Access restricted</h1>
 
         <p className="mt-3 text-muted">

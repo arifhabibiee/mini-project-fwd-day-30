@@ -52,7 +52,11 @@ function UserDetail() {
   }, [id]);
 
   return (
-    <main className="mx-auto w-full max-w-330 px-10 py-10 max-[960px]:px-6 max-[680px]:px-4">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto w-full max-w-330 px-10 py-10 max-[960px]:px-6 max-[680px]:px-4"
+    >
       <Link
         to="/users"
         className="text-sm font-semibold text-brand hover:underline"

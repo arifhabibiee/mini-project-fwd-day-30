@@ -41,9 +41,12 @@ export function useRequest(load) {
       }
     }
 
-    runRequest();
+    const timer = setTimeout(() => {
+      runRequest();
+    }, 0);
 
     return () => {
+      clearTimeout(timer);
       controller.abort();
     };
   }, [load, attempt]);

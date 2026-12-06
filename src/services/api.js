@@ -105,9 +105,21 @@ function validateProductList(data) {
   return data.map(validateProduct);
 }
 
-// Fetch all products
-export async function getProducts(signal) {
-  const data = await request("/products", { signal });
+function limitQuery(limit) {
+  if (limit === undefined) {
+    return "";
+  }
+
+  if (!Number.isInteger(limit) || limit <= 0) {
+    throw new Error("Invalid product limit.");
+  }
+
+  return `?limit=${limit}`;
+}
+
+// Fetch products with an optional limit
+export async function getProducts(signal, limit) {
+  const data = await request(`/products${limitQuery(limit)}`, { signal });
 
   return validateProductList(data);
 }
@@ -139,10 +151,10 @@ export async function getCategories(signal) {
   return data;
 }
 
-// Fetch products by category
-export async function getProductsByCategory(category, signal) {
+// Fetch products by category with an optional limit
+export async function getProductsByCategory(category, signal, limit) {
   const data = await request(
-    `/products/category/${encodeURIComponent(category)}`,
+    `/products/category/${encodeURIComponent(category)}${limitQuery(limit)}`,
     { signal },
   );
 
@@ -222,6 +234,7 @@ function publicUser(user) {
   }
 
   const text = (value) => (typeof value === "string" ? value : "");
+  const addressNumber = user.address?.number;
 
   return {
     id: user.id,
@@ -234,7 +247,10 @@ function publicUser(user) {
     phone: text(user.phone),
     address: {
       street: text(user.address?.street),
-      number: user.address?.number ?? "",
+      number:
+        Number.isFinite(addressNumber) || typeof addressNumber === "string"
+          ? addressNumber
+          : "",
       city: text(user.address?.city),
       zipcode: text(user.address?.zipcode),
     },

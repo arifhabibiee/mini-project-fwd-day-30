@@ -6,7 +6,11 @@ function AuthLayout({ children, register = false }) {
   }, []);
 
   return (
-    <main className="mx-auto grid w-full max-w-330 grid-cols-2 items-center gap-11 px-10 py-12 max-[960px]:gap-6 max-[960px]:px-6 max-[680px]:grid-cols-1 max-[680px]:px-4 max-[680px]:py-6">
+    <main
+      id="main-content"
+      tabIndex={-1}
+      className="mx-auto grid w-full max-w-330 grid-cols-2 items-center gap-11 px-10 py-12 max-[960px]:gap-6 max-[960px]:px-6 max-[680px]:grid-cols-1 max-[680px]:px-4 max-[680px]:py-6"
+    >
       <div
         className={`relative isolate flex flex-col justify-end overflow-hidden bg-ink p-7.5 text-white max-[680px]:min-h-60 max-[680px]:p-5.5 ${
           register ? "min-h-127.5" : "min-h-105"
