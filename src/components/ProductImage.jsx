@@ -1,27 +1,21 @@
 import { useState } from "react";
 
+const fallbackImage = `${import.meta.env.BASE_URL}images/product-placeholder.svg`;
+
 function ProductImage({ src, alt, className, loading = "lazy" }) {
   const [failedSrc, setFailedSrc] = useState(null);
 
-  if (!src || failedSrc === src) {
-    return (
-      <div
-        role="img"
-        aria-label={`${alt}: image unavailable`}
-        className="flex h-full w-full items-center justify-center p-2 text-center text-sm font-medium text-muted"
-      >
-        Image unavailable
-      </div>
-    );
-  }
+  const imageSrc = typeof src === "string" ? src.trim() : "";
+
+  const useFallback = !imageSrc || failedSrc === imageSrc;
 
   return (
     <img
-      src={src}
-      alt={alt}
+      src={useFallback ? fallbackImage : imageSrc}
+      alt={useFallback ? `${alt}: image unavailable` : alt}
       loading={loading}
       className={className}
-      onError={() => setFailedSrc(src)}
+      onError={useFallback ? undefined : () => setFailedSrc(imageSrc)}
     />
   );
 }

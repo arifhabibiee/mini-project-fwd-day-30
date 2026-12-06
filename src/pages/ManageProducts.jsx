@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import ProductImage from "../components/ProductImage.jsx";
+import ProductListItem from "../components/ProductListItem.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useRequest } from "../hooks/useRequest.js";
 import {
@@ -23,6 +25,12 @@ const fieldClass =
 
 const buttonClass =
   "min-h-10 cursor-pointer rounded border border-line px-4 py-2 text-sm font-semibold transition-colors hover:border-brand disabled:cursor-not-allowed disabled:opacity-60";
+
+function productKey(product) {
+  return product.localKey !== undefined
+    ? `local-${product.localKey}`
+    : product.id;
+}
 
 function ManageProducts() {
   const { session } = useAuth();
@@ -66,7 +74,7 @@ function ManageProducts() {
   }
 
   function handleEdit(product) {
-    setEditingId(product.id);
+    setEditingId(productKey(product));
 
     setForm({
       title: product.title,
@@ -113,10 +121,10 @@ function ManageProducts() {
       !priceInput.validity.valid ||
       !categories.includes(form.category) ||
       !form.description.trim() ||
-      !validImageUrl(form.image)
+      (form.image.trim() !== "" && !validImageUrl(form.image))
     ) {
       setError(
-        "Enter a title, a price of at least $0.01 with up to two decimal places, a valid category, description and HTTP(S) image URL.",
+        "Enter a title, a price of at least $0.01 with up to two decimal places, a valid category and description. If provided, the image URL must use HTTP(S).",
       );
 
       return;
@@ -143,15 +151,23 @@ function ManageProducts() {
         const localKey = nextLocalId.current++;
 
         setAddedProducts((previous) => [
-          ...previous,
           {
             ...product,
             id: response.id,
             localKey,
           },
+          ...previous,
         ]);
 
-        setNotice("Product added for the current page.");
+        setNotice("Product added.");
+      } else if (typeof editingId === "string") {
+        setAddedProducts((previous) =>
+          previous.map((item) =>
+            productKey(item) === editingId ? { ...item, ...product } : item,
+          ),
+        );
+
+        setNotice("Product updated.");
       } else {
         const response = await updateProduct(editingId, product, session.token);
 
@@ -167,7 +183,7 @@ function ManageProducts() {
           },
         }));
 
-        setNotice("Product updated for the current page.");
+        setNotice("Product updated.");
       }
 
       resetForm();
@@ -190,24 +206,33 @@ function ManageProducts() {
     setNotice("");
 
     try {
-      await deleteProduct(product.id, session.token);
+      if (product.localKey !== undefined) {
+        setAddedProducts((previous) =>
+          previous.filter((item) => item.localKey !== product.localKey),
+        );
+      } else {
+        await deleteProduct(product.id, session.token);
 
-      setChanges((previous) => ({
-        ...previous,
-        [product.id]: null,
-      }));
+        setChanges((previous) => ({
+          ...previous,
+          [product.id]: null,
+        }));
+      }
 
-      if (editingId === product.id) {
+      if (editingId === productKey(product)) {
         resetForm();
       }
 
-      setNotice("Product removed for the current page.");
+      setNotice("Product removed.");
     } catch (err) {
       setError(err.message);
     } finally {
       setBusy(false);
     }
   }
+
+  const imageUrl = form.image.trim();
+  const previewImage = validImageUrl(imageUrl) ? imageUrl : "";
 
   return (
     <main
@@ -221,16 +246,14 @@ function ManageProducts() {
 
       <h1 className="mt-4 text-3xl font-bold">Manage products</h1>
 
-      <p className="mt-2 text-muted">
-        Add, edit and remove products. Changes are temporary.
-      </p>
+      <p className="mt-2 text-muted">Add, edit and remove products.</p>
 
       <section
         ref={formRef}
         className="mt-6 rounded border border-line bg-white p-6 max-[680px]:p-4"
       >
         <h2 className="mb-5 text-xl font-bold">
-          {editingId === null ? "Add product" : `Edit product #${editingId}`}
+          {editingId === null ? "Add product" : "Edit product"}
         </h2>
 
         {categoriesRequest.loading && (
@@ -312,9 +335,26 @@ function ManageProducts() {
                 value={form.image}
                 onChange={handleChange}
                 className={fieldClass}
-                required
+                placeholder="https://example.com/product.jpg"
               />
+              <span className="mt-1.5 block text-xs font-normal text-muted">
+                Leave blank to use the default product image.
+              </span>
             </label>
+
+            <div className="col-span-full">
+              <p className="mb-2 text-sm font-semibold">Image preview</p>
+
+              <div className="h-32 w-32 overflow-hidden rounded border border-line bg-photo">
+                <ProductImage
+                  key={previewImage}
+                  src={previewImage}
+                  alt="Product image preview"
+                  loading="eager"
+                  className="h-full w-full object-contain p-3 mix-blend-multiply"
+                />
+              </div>
+            </div>
 
             <label className="col-span-full text-sm font-semibold">
               Description
@@ -402,60 +442,15 @@ function ManageProducts() {
           <p className="py-6 text-muted">No products found.</p>
         ) : (
           <ul className="divide-y divide-line">
-            {products.map((product) => (
-              <li
-                key={product.id}
-                className="flex items-center justify-between gap-4 py-4 max-[680px]:flex-wrap"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold wrap-break-word">
-                    {product.title}
-                  </p>
-
-                  <p className="mt-1 text-sm text-muted">
-                    ${product.price.toFixed(2)}
-                  </p>
-                </div>
-
-                <div className="flex shrink-0 gap-2">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => handleEdit(product)}
-                    className={`${buttonClass} text-brand`}
-                  >
-                    Edit
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => handleDelete(product)}
-                    className={`${buttonClass} text-red-700`}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </li>
-            ))}
-
-            {addedProducts.map((product) => (
-              <li
-                key={`local-${product.localKey}`}
-                className="flex flex-wrap items-center justify-between gap-3 py-4"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold wrap-break-word">
-                    {product.title}
-                  </p>
-
-                  <p className="mt-1 text-sm text-muted">
-                    ${product.price.toFixed(2)}
-                  </p>
-                </div>
-
-                <span className="text-xs text-muted">Added on this page</span>
-              </li>
+            {[...addedProducts, ...products].map((product) => (
+              <ProductListItem
+                key={productKey(product)}
+                product={product}
+                busy={busy}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+                buttonClass={buttonClass}
+              />
             ))}
           </ul>
         )}

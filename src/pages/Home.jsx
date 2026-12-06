@@ -10,12 +10,54 @@ import {
 } from "../services/api.js";
 import { useRequest } from "../hooks/useRequest.js";
 
+const sortModes = [
+  "default",
+  "price-asc",
+  "price-desc",
+  "name-asc",
+  "rating-desc",
+];
+
+function sortableRating(rating) {
+  return Number.isFinite(rating) && rating >= 0 && rating <= 5 ? rating : -1;
+}
+
+function sortProducts(products, sort) {
+  const sorted = [...products];
+
+  switch (sort) {
+    case "price-asc":
+      return sorted.sort((a, b) => a.price - b.price);
+
+    case "price-desc":
+      return sorted.sort((a, b) => b.price - a.price);
+
+    case "name-asc":
+      return sorted.sort((a, b) =>
+        a.name.localeCompare(b.name, "en", {
+          sensitivity: "base",
+        }),
+      );
+
+    case "rating-desc":
+      return sorted.sort(
+        (a, b) => sortableRating(b.rating) - sortableRating(a.rating),
+      );
+
+    default:
+      return products;
+  }
+}
+
 function Home() {
   const { hash, key } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const search = searchParams.get("q") ?? "";
   const categoryParam = searchParams.get("category") ?? "";
+
+  const sortParam = searchParams.get("sort");
+  const sort = sortModes.includes(sortParam) ? sortParam : "default";
 
   const pageParam = searchParams.get("page") ?? "1";
   const parsedPage = Number(pageParam);
@@ -36,7 +78,7 @@ function Home() {
   const categoryError = categoryParam ? categoriesRequest.error : "";
 
   const productsPerPage = 6;
-  const isSearching = search.trim() !== "";
+  const needsFullCatalog = search.trim() !== "" || sort !== "default";
 
   const categoryTotal = (allRequest.data ?? []).filter(
     (product) =>
@@ -48,12 +90,12 @@ function Home() {
 
   const requestedPage = Math.max(1, Math.min(currentPage, totalPages || 1));
 
-  const limit = isSearching ? undefined : requestedPage * productsPerPage;
+  const limit = needsFullCatalog ? undefined : requestedPage * productsPerPage;
 
   const catalogReady =
     Array.isArray(allRequest.data) && !categoryPending && !categoryError;
 
-  // Fetch products for the current page or search
+  // Fetch products for pagination, search or sorting
   const loadCatalog = useCallback(
     async (signal) => {
       if (!catalogReady) {
@@ -61,18 +103,18 @@ function Home() {
       }
 
       if (selectedCategory === "All Products") {
-        return isSearching ? [] : getProducts(signal, limit);
+        return needsFullCatalog ? [] : getProducts(signal, limit);
       }
 
       return getProductsByCategory(selectedCategory, signal, limit);
     },
-    [catalogReady, selectedCategory, isSearching, limit],
+    [catalogReady, selectedCategory, needsFullCatalog, limit],
   );
 
   const catalogRequest = useRequest(loadCatalog);
 
   const activeRequest =
-    isSearching && selectedCategory === "All Products"
+    needsFullCatalog && selectedCategory === "All Products"
       ? allRequest
       : catalogRequest;
 
@@ -138,12 +180,25 @@ function Home() {
     });
   }
 
-  // Filter products by search keyword
+  function handleSort(value) {
+    updateCatalogParams({
+      sort: value === "default" ? null : value,
+      page: null,
+    });
+  }
+
+  // Filter and sort products before pagination
+  const keyword = search.trim().toLowerCase();
+
   const filteredProducts = products.filter((product) =>
-    product.name.toLowerCase().includes(search.trim().toLowerCase()),
+    product.name.toLowerCase().includes(keyword),
   );
 
-  const totalProducts = isSearching ? filteredProducts.length : categoryTotal;
+  const sortedProducts = sortProducts(filteredProducts, sort);
+
+  const totalProducts = needsFullCatalog
+    ? sortedProducts.length
+    : categoryTotal;
 
   function handleRetry() {
     if (categoryError) {
@@ -179,7 +234,9 @@ function Home() {
         />
 
         <ProductCatalog
-          products={filteredProducts}
+          products={sortedProducts}
+          sort={sort}
+          onSortChange={handleSort}
           totalProducts={totalProducts}
           productsPerPage={productsPerPage}
           search={search}

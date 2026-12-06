@@ -51,17 +51,11 @@ function Users() {
           <label className="relative flex w-[44%] max-w-85 items-center max-[480px]:w-full max-[480px]:max-w-none">
             <span className="sr-only">Search users</span>
 
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              className="pointer-events-none absolute left-3 size-4.5 text-muted"
-            >
-              <circle cx="10.5" cy="10.5" r="6.5" />
-              <path d="m16 16 5 5" />
-            </svg>
+            <img
+              src="/images/icons/search.svg"
+              alt=""
+              className="pointer-events-none absolute left-3 size-4.5"
+            />
 
             <input
               type="search"

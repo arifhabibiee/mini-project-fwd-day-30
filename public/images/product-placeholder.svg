@@ -1,0 +1,45 @@
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 320 240"
+  fill="none"
+>
+  <rect
+    width="320"
+    height="240"
+    rx="8"
+    fill="#EFEFED"
+  />
+
+  <g
+    stroke="#486038"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <rect
+      x="130"
+      y="66"
+      width="60"
+      height="48"
+      rx="6"
+    />
+
+    <circle cx="173" cy="80" r="5" />
+
+    <path
+      d="M130 103L147 87L160 100L169 91L190 110"
+    />
+  </g>
+
+  <text
+    x="160"
+    y="145"
+    fill="#565C61"
+    font-family="Arial, sans-serif"
+    font-size="13"
+    font-weight="600"
+    text-anchor="middle"
+  >
+    Image unavailable
+  </text>
+</svg>
